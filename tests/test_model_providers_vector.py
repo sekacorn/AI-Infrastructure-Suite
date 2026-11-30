@@ -1,4 +1,4 @@
-"""The ``model_providers`` vector, rubric 2 and ``exit-report.v2``.
+"""The ``model_providers`` vector (added in rubric 2) and the current report format.
 
 Builds real manifests on disk from the shipped inventory and swap-evidence
 examples, so every report here also passes through the schema net in
@@ -123,10 +123,10 @@ def _for_model(document: dict[str, Any], model: str) -> dict[str, Any]:
 # --- report shape ---------------------------------------------------------------
 
 
-def test_the_report_is_v2_rubric_2_with_twelve_vectors(tmp_path: Path) -> None:
+def test_the_report_is_v3_rubric_3_with_twelve_vectors(tmp_path: Path) -> None:
     report = _report(tmp_path)
 
-    assert (report["schema_version"], report["rubric_version"]) == ("exit-report.v2", "2")
+    assert (report["schema_version"], report["rubric_version"]) == ("exit-report.v3", "3")
     assert len(VECTORS) == 12
     assert VECTORS[-1] == "model_providers"
     assert tuple(report["vectors"]) == VECTORS
@@ -179,11 +179,16 @@ def test_the_v1_schema_stays_packaged_and_still_validates_v1_reports() -> None:
     v1_report = copy.deepcopy(report)
     v1_report.update(schema_version="exit-report.v1", rubric_version="1")
     v1_report["vectors"].pop("model_providers")
+    # The example has no attested row at 0, so its rubric-3 rows are also
+    # valid rubric-2 rows: only the labels differ.
+    v2_report = copy.deepcopy(report)
+    v2_report.update(schema_version="exit-report.v2", rubric_version="2")
 
     assert jsonschema.Draft202012Validator(v1).is_valid(v1_report)
-    assert jsonschema.Draft202012Validator(v2).is_valid(report)
-    # Neither accepts the other's shape.
+    assert jsonschema.Draft202012Validator(v2).is_valid(v2_report)
+    # No schema accepts another version's label.
     assert not jsonschema.Draft202012Validator(v1).is_valid(report)
+    assert not jsonschema.Draft202012Validator(v2).is_valid(report)
     assert not jsonschema.Draft202012Validator(v2).is_valid(v1_report)
 
 
@@ -539,11 +544,11 @@ def test_no_credentials_or_full_urls_anywhere_in_the_report(tmp_path: Path) -> N
     assert "?" not in text.replace("? ", "")
 
 
-def test_markdown_shows_the_section_and_rubric_2(tmp_path: Path) -> None:
+def test_markdown_shows_the_section_and_rubric_3(tmp_path: Path) -> None:
     report = _report(tmp_path, _inventory(_provider()), [_hosted()])
     markdown = render_markdown(report)
 
-    assert "| Rubric 2" in markdown
+    assert "| Rubric 3" in markdown
     assert "| model_providers | 50 |" in markdown
     assert "## Model providers" in markdown
     assert "### Tested alternatives" in markdown
@@ -560,12 +565,12 @@ def test_operator_text_cannot_break_the_markdown_table(tmp_path: Path) -> None:
     assert "\n# heading" not in markdown
 
 
-def test_the_cli_prints_a_v2_report(tmp_path: Path) -> None:
+def test_the_cli_prints_a_v3_report(tmp_path: Path) -> None:
     path = _manifest(tmp_path, _inventory(_provider()), [_local()])
     result = CliRunner().invoke(app, ["exit-report", str(path), "--json"])
 
     assert result.exit_code == 0, result.output
-    assert json.loads(result.stdout)["schema_version"] == "exit-report.v2"
+    assert json.loads(result.stdout)["schema_version"] == "exit-report.v3"
 
 
 def test_the_manifest_schema_accepts_the_vector_only_with_its_two_states() -> None:

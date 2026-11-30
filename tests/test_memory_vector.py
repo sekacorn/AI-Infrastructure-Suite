@@ -32,7 +32,7 @@ SNAPSHOT_0_2_0B2 = json.loads(
     )
 )
 REPORT_SCHEMA = json.loads(
-    files("ai_infrastructure_suite").joinpath("data/exit-report.v2.schema.json").read_text("utf-8")
+    files("ai_infrastructure_suite").joinpath("data/exit-report.v3.schema.json").read_text("utf-8")
 )
 MANIFEST_SCHEMA = json.loads(
     files("ai_infrastructure_suite").joinpath("data/exit-manifest.schema.json").read_text("utf-8")
@@ -144,15 +144,22 @@ def test_the_example_import_report_matches_its_schema() -> None:
     "example", ["exit-report", "embedding-portability", "model-providers", "model-providers-local"]
 )
 def test_a_report_without_memory_inventory_still_validates_against_0_2_0b2(example: str) -> None:
-    report = build_exit_report(DOCS / example / "manifest.json")
+    # Rubric 3 relabels the report (exit-report.v3) without changing its shape;
+    # these examples have no attested row at 0, so under the rubric-2 labels
+    # their structure is still exactly what 0.2.0b2 accepted.
+    report = _as_rubric_2(build_exit_report(DOCS / example / "manifest.json"))
     assert "memory_stores" not in report
     assert list(jsonschema.Draft202012Validator(SNAPSHOT_0_2_0B2).iter_errors(report)) == []
 
 
 def test_a_report_with_memory_inventory_needs_this_schema() -> None:
     report = build_exit_report(WORKED / "manifest.json")
-    assert not jsonschema.Draft202012Validator(SNAPSHOT_0_2_0B2).is_valid(report)
+    assert not jsonschema.Draft202012Validator(SNAPSHOT_0_2_0B2).is_valid(_as_rubric_2(report))
     assert jsonschema.Draft202012Validator(REPORT_SCHEMA).is_valid(report)
+
+
+def _as_rubric_2(report: dict[str, Any]) -> dict[str, Any]:
+    return {**report, "schema_version": "exit-report.v2", "rubric_version": "2"}
 
 
 def test_the_vector_list_is_unchanged() -> None:

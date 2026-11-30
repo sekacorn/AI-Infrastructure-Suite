@@ -8,6 +8,39 @@ Versioning follows [Semantic Versioning](https://semver.org/) with PEP 440 pre-r
 
 ## [Unreleased]
 
+**Rubric 3. Exit reports are now `exit-report.v3`.** Attested evidence never
+scores 0. Rubric 2 broke that rule in two places, and rubric 3 scores both 25:
+
+- A `restore_tested` manifest entry scanned without `--verify-restores`. The
+  scanner checked only the record's digest, yet the row scored 0 on any of 11
+  vectors. The row is now state `restore_attested`, score 25, `attested`, and
+  says that `--verify-restores` can re-run it. `restore_tested` at 0 now always
+  means `verified (fake profiles)`.
+- A contract-terms checklist with every term `confirmed` scored 0 while always
+  `attested`. A confirmed term now scores 25 (`TERM_SCORES["confirmed"]`); the
+  vector still takes the most restrictive answer.
+
+What this means for a consumer:
+- **Scores change only for those two cases.** Every other row is unchanged for
+  the same evidence: the twelve vectors, the row shape, every other ladder,
+  and every verified path, including a verified restore and an embeddings store
+  with a verified restore link, which still reach 0. A test pins this against
+  the 0.2.0b4 example report.
+- **The format changes.** `schema_version` is `exit-report.v3` and
+  `rubric_version` is `"3"`. The v3 schema adds the row state
+  `restore_attested`, requires `restore_tested` rows to be `verified (fake
+  profiles)`, and rejects any `attested` row at 0. A consumer that validates
+  against the v2 schema, or matches `rubric_version == "2"`, must update. The
+  v2 and v1 schemas stay packaged.
+- **Reports already written under rubric 2 stay valid v2 documents** and are not
+  rewritten. A rubric-2 row with score 0 and `verification_level` `attested` is
+  exactly the case rubric 3 changed; read it as 25, or re-run the suite on the
+  same manifest and evidence.
+- The manifest format is unchanged (`exit-manifest.v1`): manifests still
+  declare `restore_tested`.
+- `build_exit_report` now raises `RuntimeError` if any path ever produced an
+  attested row at 0, so a later change cannot reintroduce it silently.
+
 ## [0.2.0b4] - 2026-11-26
 
 Phase 4b, the reader side of MCP tool connectors: the `tool_connectors` vector

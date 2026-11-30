@@ -1,6 +1,6 @@
 {
-  "schema_version": "exit-report.v2",
-  "rubric_version": "2",
+  "schema_version": "exit-report.v3",
+  "rubric_version": "3",
   "suite_version": "0.2.0b4",
   "manifest_sha256": "18d374bb936731ac7f4783d4c37ba3ba2670a3aaa1d6f9ac9d0dfdf92989b1ac",
   "vectors": {
@@ -72,7 +72,7 @@
       "state": "attested",
       "score": 100,
       "verification_level": "attested",
-      "reason": "Operator checklist: data_export_rights=confirmed, fine_tune_adapter_ownership=unknown, egress_fees=limited, termination_assistance=confirmed. Not legal advice.",
+      "reason": "Operator checklist: data_export_rights=confirmed, fine_tune_adapter_ownership=unknown, egress_fees=limited, termination_assistance=confirmed. Attested, so the best score is 25. Not legal advice.",
       "path": "contract-terms.json",
       "sha256": "0214654c8f2b9c90eef14e1e89bd953334239c3334ebeb4964e5bee3334c942f"
     },
