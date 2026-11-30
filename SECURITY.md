@@ -6,7 +6,8 @@ AI Infrastructure Suite is Beta software. Security fixes are applied to the late
 
 | Version | Supported |
 |---|---|
-| `0.2.0b4` | yes |
+| `0.2.0b5` | yes |
+| `0.2.0b4` | no |
 | `0.2.0b3` | no |
 | `0.2.0b2` | no |
 | `0.2.0b1` | no |

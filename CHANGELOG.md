@@ -8,6 +8,17 @@ Versioning follows [Semantic Versioning](https://semver.org/) with PEP 440 pre-r
 
 ## [Unreleased]
 
+## [0.2.0b5] - 2026-11-30
+
+Rubric 3: attested evidence never scores 0, and exit reports are now
+`exit-report.v3`. Before this release, every repo in the ecosystem was checked
+for code that reads exit reports or pins `exit-report.v2` or rubric 2. The only
+reader is the linux-ai-repo restore demo, which always uses
+`--verify-restores` and passes unchanged against rubric 3. The manifest format,
+the component ranges and the floors are unchanged. The "latest published"
+versions in the ecosystem manifest are refreshed: agentforge-oss 0.5.10,
+aiauditlog 0.2.0b4, privateaistack 0.2.0b8.
+
 **Rubric 3. Exit reports are now `exit-report.v3`.** Attested evidence never
 scores 0. Rubric 2 broke that rule in two places, and rubric 3 scores both 25:
 
