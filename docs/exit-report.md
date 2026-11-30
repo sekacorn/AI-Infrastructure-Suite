@@ -12,7 +12,7 @@ The [example manifest](examples/exit-report/manifest.json) declares a prompt exp
 
 Supply a local JSON manifest with `schema_version` set to `exit-manifest.v1` and a `vectors` object. Each entry contains the operator's evidence state, a file path relative to the manifest and its lowercase SHA-256. The command checks the digest over the exact file bytes. Installation checks use local distribution metadata and do not affect scores.
 
-A `restore_tested` entry may reference a Linux of AI `restore-summary.v1`. Without `--verify-restores`, the scanner checks only the supplied record digest and labels the row `attested`. With the flag, it validates all six profile-record digests, rebuilds the three fan-out and three chained fake profiles in scanner-owned temporary directories, reruns the content and behavior checks, and compares the restored and re-exported assets. Successful rows are labeled `verified (fake profiles)`. The scanner never executes code named by a record and does not treat the machine sign-off as a person, certificate, or external identity.
+A `restore_tested` entry may reference a Linux of AI `restore-summary.v1`. Without `--verify-restores`, the scanner checks only the supplied record digest: the row is `restore_attested`, scores 25 and is labeled `attested` (rubric 3). With the flag, it validates all six profile-record digests, rebuilds the three fan-out and three chained fake profiles in scanner-owned temporary directories, reruns the content and behavior checks, and compares the restored and re-exported assets. Successful rows are labeled `verified (fake profiles)`. The scanner never executes code named by a record and does not treat the machine sign-off as a person, certificate, or external identity.
 
 Behavioral disagreement with matching asset digests is reported separately in
 `restore_profiles` as `unattributed behavior drift`. It fails the affected
@@ -43,7 +43,7 @@ Model availability, any `weights_sha256`, any `license`, and every `deleted_by_p
 
 | Declared evidence | Score | Meaning |
 |---|---:|---|
-| restore_tested | 0 | A restore and functional check were recorded. It remains attested unless `--verify-restores` reruns the fake profiles. |
+| restore_tested | 25, or 0 when re-run | A restore and functional check were recorded. Without `--verify-restores` the row is `restore_attested` at 25 (attested). With the flag, a passing re-run of the fake profiles is `restore_tested` at 0, `verified (fake profiles)`; a failing one is `restore_failed` at 100. |
 | embedding_inventory | 0-100 or N/A | An `embedding-portability.v1` inventory, scored as above. |
 | importer_validated | 25 | Export and importer validation were recorded. |
 | exported | 50 | A portable export exists. |
@@ -52,12 +52,23 @@ Model availability, any `weights_sha256`, any `license`, and every `deleted_by_p
 | Omitted entry | 100 | Unknown. The score is conservative and the report identifies missing evidence. |
 | inapplicable | N/A | The referenced record explains why the vector does not apply. |
 
+## Rubric 3: attested evidence never scores 0
+
+Rubric 3 (exit-report.v3) enforces one rule: **a row whose `verification_level` is `attested` never scores 0.** A 0 needs a check the scanner re-ran itself. Rubric 2 broke the rule in two places, and rubric 3 scores both 25:
+
+- A `restore_tested` entry without `--verify-restores`. The row is now `restore_attested` at 25. `restore_tested` at 0 now always means `verified (fake profiles)`.
+- A contract-terms checklist with every term `confirmed`. A confirmed term now scores 25; the vector still takes the most restrictive answer.
+
+Nothing else changed: the twelve vectors, the row shape, every other ladder, the manifest format (`exit-manifest.v1`) and every verified path, including a verified restore and an embeddings store with a verified restore link, which still reach 0. The [v3 schema](../src/ai_infrastructure_suite/data/exit-report.v3.schema.json) enforces the rule. The [v2](../src/ai_infrastructure_suite/data/exit-report.v2.schema.json) and [v1](../src/ai_infrastructure_suite/data/exit-report.schema.json) schemas stay packaged, so reports written under rubric 2 or 1 still validate as they are.
+
+**Reading a rubric-2 report.** Its scores are what rubric 2 assigned and are not rewritten. A row with `score` 0 and `verification_level` `attested` is exactly the case rubric 3 changed: read it as 25. Re-running the suite on the same manifest and evidence produces the rubric-3 report.
+
 ## Model providers (rubric 2)
 
 Rubric 2 adds a twelfth vector, `model_providers`: which model providers the
 system calls, and whether anything else has been shown to take their place.
-The first eleven vectors and their ladders are unchanged. Reports are now
-`exit-report.v2` with `rubric_version: "2"`; the
+The first eleven vectors and their ladders are unchanged. Rubric 2 reports were
+`exit-report.v2` with `rubric_version: "2"` (now `exit-report.v3`, rubric 3); the
 [v1 schema](../src/ai_infrastructure_suite/data/exit-report.schema.json) stays
 packaged so earlier reports still validate. **A rubric-1 report did not assess
 model providers.** Read its absence as *not assessed*, never as 0 or 100.
@@ -82,7 +93,7 @@ Each provider is scored and **the vector takes the worst provider's score**.
 
 | Score | Condition, per provider |
 |---:|---|
-| 0 | Reserved for scanner-verified evidence. **Nothing reaches it in rubric 2**: the suite never runs a model. |
+| 0 | Reserved for scanner-verified evidence. **Nothing reaches it on this vector** (rubric 2 or 3): the suite never runs a model. |
 | 25 | Every model in use has an accepted tested alternative that is local, every feature in use was exercised by one, and no vendor-only feature is in use. **Or** the scanner derives the provider's own endpoint as local: the workload already runs off any vendor, and that the model is open or self-hostable is listed as attested. An SDK default endpoint or a declaration never qualifies. |
 | 50 | One or more of: an accepted alternative for every model, but none is local for some model; a feature in use not exercised by an accepted local alternative (streaming, always); or not every model covered, no vendor-only feature, and an OpenAI-compatible fallback declared. |
 | 75 | A vendor-only feature is in use, with a documented reconstruction path. |
@@ -124,7 +135,7 @@ vendor-only feature, so the vector is 75 and attested. The
 The `memory` vector may declare `state: memory_inventory`, referencing an
 [`agent-memory.v1`](agent-memory.md) export by path and SHA-256, and optionally
 an `import_report`: the `agent-memory-import.v1` a destination wrote when it
-imported that export. Suite 0.2.0b2 and earlier refuse this state; a report
+imported that export. Suite 0.2.0b2 and earlier refuse this state; a rubric-2 report
 that does not use it still validates against 0.2.0b2's schema.
 
 **The scanner re-runs:** the export's digest and every shard's; every item's
@@ -160,8 +171,8 @@ The [worked example](examples/memory-inventory/manifest.json) scores 25.
 The `tool_connectors` vector may declare `state: tool_inventory`, referencing a
 [`tool-inventory.v1`](tool-inventory.md) document by path and SHA-256, and
 optionally `approvals`: the `tool-approvals.v1` file the operator committed.
-Suite 0.2.0b3 and earlier refuse this state. A report that does not use it
-still validates against 0.2.0b3's schema.
+Suite 0.2.0b3 and earlier refuse this state. A rubric-2 report that does not
+use it still validates against 0.2.0b3's schema.
 
 **The scanner re-runs:**
 - the inventory's digest, schema rules and bounds;
@@ -226,8 +237,8 @@ stale.
 
 Never read an `attested` row as verified. The distinction is the point of the report: `attested` says an operator wrote something down and the bytes have not changed since, and `verified (...)` says the scanner reproduced a specific check and names which one. The ontology vector is verified by loading and round-tripping OpenOntologyLite JSON-LD and comparing canonical ontology digests. That needs `openontologylite>=0.2.0b3`, which publishes the JSON-LD transfer API. With an older install the command exits 2 and says which version to install; it does not report the operator's evidence as invalid or as behavior drift, because the check could not run at all.
 
-The contract-terms vector uses a `contract-terms-checklist.v1` record covering data export rights, fine-tune or adapter ownership, egress fees, and termination assistance. Values are `confirmed`, `limited`, `absent`, or `unknown`; the most restrictive answer supplies the score. This record is always operator-attested. The report is not legal advice.
+The contract-terms vector uses a `contract-terms-checklist.v1` record covering data export rights, fine-tune or adapter ownership, egress fees, and termination assistance. Values are `confirmed`, `limited`, `absent`, or `unknown`; the most restrictive answer supplies the score. This record is always operator-attested, so `confirmed` scores 25, never 0 (rubric 3). The report is not legal advice.
 
 Use local, reviewed evidence files under the manifest directory. Keep that directory stable while scanning. The manifest limit is 64 KiB and each referenced file is limited to 4 MiB. Reference a small receipt for a large artifact. Use logical filenames and keep private content, credentials and weights outside Git. Review privacy, license and export permissions before moving data or models.
 
-Exit code 0 means a report was generated, including when evidence is missing. Invalid input, a changed digest or an unreadable file gives exit code 2. The [input](../src/ai_infrastructure_suite/data/exit-manifest.schema.json), [output](../src/ai_infrastructure_suite/data/exit-report.v2.schema.json) (rubric 1: [v1](../src/ai_infrastructure_suite/data/exit-report.schema.json)), [restore summary](../src/ai_infrastructure_suite/data/restore-summary-v1.schema.json), [profile record](../src/ai_infrastructure_suite/data/restore-profile-record-v1.schema.json), and [embedding portability](../src/ai_infrastructure_suite/data/embedding-portability.schema.json) schemas ship with the package.
+Exit code 0 means a report was generated, including when evidence is missing. Invalid input, a changed digest or an unreadable file gives exit code 2. The [input](../src/ai_infrastructure_suite/data/exit-manifest.schema.json), [output](../src/ai_infrastructure_suite/data/exit-report.v3.schema.json) (rubric 2: [v2](../src/ai_infrastructure_suite/data/exit-report.v2.schema.json), rubric 1: [v1](../src/ai_infrastructure_suite/data/exit-report.schema.json)), [restore summary](../src/ai_infrastructure_suite/data/restore-summary-v1.schema.json), [profile record](../src/ai_infrastructure_suite/data/restore-profile-record-v1.schema.json), and [embedding portability](../src/ai_infrastructure_suite/data/embedding-portability.schema.json) schemas ship with the package.

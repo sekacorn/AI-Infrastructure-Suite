@@ -1,6 +1,6 @@
 # Vendor exit evidence
 
-Suite 0.2.0b4 | Rubric 2
+Suite 0.2.0b4 | Rubric 3
 Manifest SHA-256: `956a229eb756ddfbc83b9fd0a32cc6a97c12d13100b3df4b6aac7d4485db2366`
 
 Contract terms are operator-attested. This report is not legal advice.
@@ -25,7 +25,7 @@ Contract terms are operator-attested. This report is not legal advice.
 Each provider is scored on its own; the vector takes the worst. Hosting is
 derived from each endpoint by this scanner. Models, features, fallbacks,
 jurisdiction and every benchmark number are operator- or producer-attested.
-0 is not reachable in rubric 2: the suite never runs a model.
+0 is not reachable on this vector: the suite never runs a model.
 
 | Provider | Kind | Hosting | Jurisdiction (attested) | Models covered | Lock-in | Verification |
 |---|---|---|---|---:|---:|---|

@@ -1,11 +1,11 @@
-"""The ``model_providers`` lock-in vector: rubric 2.
+"""The ``model_providers`` lock-in vector, added in rubric 2 and unchanged in rubric 3.
 
 Scores whether a system could leave the model providers it calls, from a
 ``provider-inventory.v1`` and any number of ``model-swap-evidence.v1``
 documents showing tested alternatives. Each provider is scored on the ladder
 below and **the vector takes the worst provider's score**.
 
-- **0**: reserved for scanner-verified evidence. Nothing reaches it in rubric 2.
+- **0**: reserved for scanner-verified evidence. Nothing reaches it on this vector.
 - **25**: every model has an accepted tested alternative that is local, every
   feature in use was exercised by one, and no vendor-only feature is in use.
 - **50**: an accepted alternative for every model, but none is local for some

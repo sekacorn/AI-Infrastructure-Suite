@@ -42,16 +42,18 @@ def test_offline_cli_is_deterministic(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 @pytest.mark.parametrize(
-    ("state", "score"),
+    ("state", "row_state", "score"),
     [
-        ("restore_tested", 0),
-        ("importer_validated", 25),
-        ("reconstruction", 75),
-        ("non_exportable", 100),
-        ("inapplicable", None),
+        # Rubric 3: an attested restore record scores 25 under its own row state;
+        # only --verify-restores can turn restore_tested into 0.
+        ("restore_tested", "restore_attested", 25),
+        ("importer_validated", "importer_validated", 25),
+        ("reconstruction", "reconstruction", 75),
+        ("non_exportable", "non_exportable", 100),
+        ("inapplicable", "inapplicable", None),
     ],
 )
-def test_evidence_states(tmp_path: Path, state: str, score: int | None) -> None:
+def test_evidence_states(tmp_path: Path, state: str, row_state: str, score: int | None) -> None:
     data = b"synthetic operator record"
     (tmp_path / "record.txt").write_bytes(data)
     path = tmp_path / "manifest.json"
@@ -59,8 +61,8 @@ def test_evidence_states(tmp_path: Path, state: str, score: int | None) -> None:
     path.write_text(
         json.dumps({"schema_version": "exit-manifest.v1", "vectors": {"memory": entry}})
     )
-    assert build_exit_report(path)["vectors"]["memory"]["score"] == score
-    assert build_exit_report(path)["vectors"]["memory"]["verification_level"] == "attested"
+    row = build_exit_report(path)["vectors"]["memory"]
+    assert (row["state"], row["score"], row["verification_level"]) == (row_state, score, "attested")
     (tmp_path / "record.txt").write_bytes(b"changed")
     assert CliRunner().invoke(app, ["exit-report", str(path)]).exit_code == 2
 

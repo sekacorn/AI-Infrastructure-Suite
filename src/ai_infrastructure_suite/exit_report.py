@@ -35,15 +35,22 @@ VECTORS = (
     # Rubric 2. Appended, so the first eleven rows keep their order.
     "model_providers",
 )
-REPORT_SCHEMA_VERSION = "exit-report.v2"
-RUBRIC_VERSION = "2"
+REPORT_SCHEMA_VERSION = "exit-report.v3"
+# Rubric 3: attested evidence never scores 0. Rubric 2 let an unverified
+# restore_tested record, and an all-confirmed contract checklist, score 0 while
+# the row said "attested".
+RUBRIC_VERSION = "3"
+ATTESTED_SCORE_FLOOR = 25
+"""The lowest score any row labeled ``attested`` can carry. 0 needs a scanner re-run."""
 CONTRACT_TERMS = (
     "data_export_rights",
     "fine_tune_adapter_ownership",
     "egress_fees",
     "termination_assistance",
 )
-TERM_SCORES = {"confirmed": 0, "limited": 50, "absent": 100, "unknown": 100}
+# A confirmed term is the best an operator checklist can say, and it is
+# attested, so it scores the attested floor rather than 0 (rubric 3).
+TERM_SCORES = {"confirmed": ATTESTED_SCORE_FLOOR, "limited": 50, "absent": 100, "unknown": 100}
 RESTORE_VECTORS = frozenset(
     {
         "policies",
@@ -70,6 +77,10 @@ RUBRIC = {
         "Operator supplied an embedding portability inventory.",
     ),
 }
+ATTESTED_RESTORE_REASON = (
+    "Operator supplied a record of a restore and functional test. It is attested, not "
+    "re-run, so it scores 25; --verify-restores re-runs it and can score 0."
+)
 
 
 def _reference(root: Path, entry: object) -> dict[str, Any]:
@@ -89,6 +100,10 @@ def _reference(root: Path, entry: object) -> dict[str, Any]:
     if not data or hashlib.sha256(data).hexdigest() != digest:
         raise ValueError("Evidence is empty or differs from its declared SHA-256.")
     score, reason = RUBRIC[state]
+    if state == "restore_tested":
+        # Only the --verify-restores branch of build_exit_report may score a
+        # restore 0. Until the scanner re-runs it, a restore record is attested.
+        state, score, reason = "restore_attested", ATTESTED_SCORE_FLOOR, ATTESTED_RESTORE_REASON
     return {
         "state": state,
         "score": score,
@@ -156,7 +171,9 @@ def _contract_terms_reference(root: Path, entry: object) -> dict[str, Any]:
         "state": "attested",
         "score": score,
         "verification_level": "attested",
-        "reason": f"Operator checklist: {summary}. Not legal advice.",
+        "reason": (
+            f"Operator checklist: {summary}. Attested, so the best score is 25. Not legal advice."
+        ),
     }
 
 
@@ -532,6 +549,15 @@ def build_exit_report(manifest: Path, *, verify_restores: bool = False) -> dict[
             rows[vector] = _contract_terms_reference(manifest.parent, entries[vector])
         else:
             rows[vector] = _reference(manifest.parent, entries[vector])
+    # Rubric 3's invariant, checked on the finished rows so a future path cannot
+    # slip past it: a row the scanner did not re-run never scores 0.
+    attested_zero = sorted(
+        name
+        for name, row in rows.items()
+        if row["verification_level"] == "attested" and row["score"] == 0
+    )
+    if attested_zero:
+        raise RuntimeError(f"Internal error: attested evidence scored 0 for {attested_zero}.")
     # Per-store detail lives in its own top-level section so the vector table
     # keeps one row per vector.
     embedding_stores = rows["embeddings"].pop("stores", None)
@@ -804,7 +830,7 @@ def _model_providers_markdown(section: dict[str, Any]) -> list[str]:
         "Each provider is scored on its own; the vector takes the worst. Hosting is",
         "derived from each endpoint by this scanner. Models, features, fallbacks,",
         "jurisdiction and every benchmark number are operator- or producer-attested.",
-        "0 is not reachable in rubric 2: the suite never runs a model.",
+        "0 is not reachable on this vector: the suite never runs a model.",
         "",
         "| Provider | Kind | Hosting | Jurisdiction (attested) | Models covered | "
         "Lock-in | Verification |",

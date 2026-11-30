@@ -176,12 +176,17 @@ def test_a_report_without_tool_inventory_still_meets_the_0_2_0b3_schema(tmp_path
     )
     report = build_exit_report(manifest)
     assert "tools" not in report
-    jsonschema.validate(report, SNAPSHOT_0_2_0B3)
+    # Rubric 3 changes only the labels for a report with no attested row at 0.
+    jsonschema.validate(_as_rubric_2(report), SNAPSHOT_0_2_0B3)
 
 
 def test_a_tool_inventory_report_needs_the_new_schema() -> None:
     report = build_exit_report(WORKED / "manifest.json")
-    assert not jsonschema.Draft202012Validator(SNAPSHOT_0_2_0B3).is_valid(report)
+    assert not jsonschema.Draft202012Validator(SNAPSHOT_0_2_0B3).is_valid(_as_rubric_2(report))
+
+
+def _as_rubric_2(report: dict[str, Any]) -> dict[str, Any]:
+    return {**report, "schema_version": "exit-report.v2", "rubric_version": "2"}
 
 
 # --- scoring -------------------------------------------------------------------------------
