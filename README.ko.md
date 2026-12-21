@@ -8,7 +8,8 @@
   <a href="README.es.md">Español</a> ·
   <a href="README.pt-BR.md">Português (Brasil)</a> ·
   <a href="README.fr.md">Français</a> ·
-  <a href="README.de.md">Deutsch</a>
+  <a href="README.de.md">Deutsch</a> ·
+  <a href="README.ar.md">العربية</a>
 </p>
 
 **이식 가능하고 거버넌스가 적용되며 측정 가능하고 벤더 중립적인 AI 인프라를 위한 통합 설치 도구이자 호환성 계층.**

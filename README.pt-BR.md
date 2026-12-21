@@ -8,7 +8,8 @@
   <a href="README.es.md">Español</a> ·
   <strong>Português (Brasil)</strong> ·
   <a href="README.fr.md">Français</a> ·
-  <a href="README.de.md">Deutsch</a>
+  <a href="README.de.md">Deutsch</a> ·
+  <a href="README.ar.md">العربية</a>
 </p>
 
 **O instalador unificado e a camada de compatibilidade para uma infraestrutura de IA portável, governada, mensurável e neutra em relação a fornecedores.**

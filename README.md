@@ -1,6 +1,6 @@
 # AI Infrastructure Suite
 
-**English** · [简体中文](https://github.com/sekacorn/AI-Infrastructure-Suite/blob/main/README.zh-CN.md) · [日本語](https://github.com/sekacorn/AI-Infrastructure-Suite/blob/main/README.ja.md) · [한국어](https://github.com/sekacorn/AI-Infrastructure-Suite/blob/main/README.ko.md) · [Español](https://github.com/sekacorn/AI-Infrastructure-Suite/blob/main/README.es.md) · [Português (Brasil)](https://github.com/sekacorn/AI-Infrastructure-Suite/blob/main/README.pt-BR.md) · [Français](https://github.com/sekacorn/AI-Infrastructure-Suite/blob/main/README.fr.md) · [Deutsch](https://github.com/sekacorn/AI-Infrastructure-Suite/blob/main/README.de.md)
+**English** · [简体中文](https://github.com/sekacorn/AI-Infrastructure-Suite/blob/main/README.zh-CN.md) · [日本語](https://github.com/sekacorn/AI-Infrastructure-Suite/blob/main/README.ja.md) · [한국어](https://github.com/sekacorn/AI-Infrastructure-Suite/blob/main/README.ko.md) · [Español](https://github.com/sekacorn/AI-Infrastructure-Suite/blob/main/README.es.md) · [Português (Brasil)](https://github.com/sekacorn/AI-Infrastructure-Suite/blob/main/README.pt-BR.md) · [Français](https://github.com/sekacorn/AI-Infrastructure-Suite/blob/main/README.fr.md) · [Deutsch](https://github.com/sekacorn/AI-Infrastructure-Suite/blob/main/README.de.md) · [العربية](https://github.com/sekacorn/AI-Infrastructure-Suite/blob/main/README.ar.md)
 
 **The unified installer and compatibility layer for portable, governed, measurable, and vendor-neutral AI infrastructure.**
 
