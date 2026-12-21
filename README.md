@@ -1,5 +1,7 @@
 # AI Infrastructure Suite
 
+**English** · [简体中文](https://github.com/sekacorn/AI-Infrastructure-Suite/blob/main/README.zh-CN.md) · [日本語](https://github.com/sekacorn/AI-Infrastructure-Suite/blob/main/README.ja.md) · [한국어](https://github.com/sekacorn/AI-Infrastructure-Suite/blob/main/README.ko.md) · [Español](https://github.com/sekacorn/AI-Infrastructure-Suite/blob/main/README.es.md) · [Português (Brasil)](https://github.com/sekacorn/AI-Infrastructure-Suite/blob/main/README.pt-BR.md) · [Français](https://github.com/sekacorn/AI-Infrastructure-Suite/blob/main/README.fr.md) · [Deutsch](https://github.com/sekacorn/AI-Infrastructure-Suite/blob/main/README.de.md) · [العربية](https://github.com/sekacorn/AI-Infrastructure-Suite/blob/main/README.ar.md)
+
 **The unified installer and compatibility layer for portable, governed, measurable, and vendor-neutral AI infrastructure.**
 
 `ai-infrastructure-suite` is a lightweight metapackage for the [Linux of AI](https://github.com/sekacorn) ecosystem: one install command for seven independent components, plus a small diagnostics layer that tells you exactly what is installed, whether the versions fit, and what still needs attention.
